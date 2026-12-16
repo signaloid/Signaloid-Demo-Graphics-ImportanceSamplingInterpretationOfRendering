@@ -1,0 +1,28 @@
+MinimumCore:
+      Class: C0Pro
+      Microarchitecture: Rome
+      DependencyTracking: None
+      MemorySize: 256000
+      Precision: 32
+
+TraceVariables:
+    - File: "main.c"
+      LineNumber: 43
+      Expression: "outputVariables[0:2]"
+
+BenchmarkingVariables:
+    - VariableName: outputVariables[0]
+      VariableDescription: Uniform Hemisphere Radiance
+      OutputObject: Distribution
+      CommandLineArguments: -S 0
+    - VariableName: outputVariables[1]
+      VariableDescription: Cosine-Weighted Radiance
+      OutputObject: Distribution
+      CommandLineArguments: -S 1
+    - VariableName: outputVariables[2]
+      VariableDescription: Light Sampling Radiance
+      OutputObject: Distribution
+      CommandLineArguments: -S 2
+
+BenchmarkingAllOutputs:
+    - CommandLineArguments: -S 3

@@ -1,0 +1,8 @@
+# Native Monte Carlo build and its output file
+demo-native-mc
+data.out
+*.o
+*.d
+
+# macOS Finder metadata
+.DS_Store
