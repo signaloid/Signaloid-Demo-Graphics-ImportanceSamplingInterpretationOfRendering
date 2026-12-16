@@ -30,8 +30,59 @@
 #include <errno.h>
 #include <uxhw.h>
 #include <assert.h>
+#include <stdbool.h>
 #include "utilities.h"
 #include "common.h"
+
+/**
+ *	@brief	Check that only whitespace is left in a parsed argument.
+ *
+ *	@param	rest	: The text after the parsed number.
+ *	@return		: `true` if `rest` is empty or whitespace, else `false`.
+ */
+static bool
+isOnlyWhitespace(const char *  rest)
+{
+	while (isspace((unsigned char) *rest))
+	{
+		rest++;
+	}
+
+	return (*rest == '\0');
+}
+
+/**
+ *	@brief	Parse a whole command-line argument as a finite double.
+ *
+ *		`parseDoubleChecked()` from the common routines reads the number at
+ *		the start of its argument, ignores the rest, and accepts "nan" and
+ *		"inf". A command-line value must be one finite number, so here
+ *		"0.05oops", "nan" and "inf" are errors. Surrounding whitespace is
+ *		allowed.
+ *
+ *	@param	argument	: The argument.
+ *	@param	value		: Receives the value. Left unchanged on error.
+ *	@return			: `kCommonConstantReturnTypeSuccess` if successful, else `kCommonConstantReturnTypeError`.
+ */
+static CommonConstantReturnType
+parseCommandLineDouble(const char *  argument, double *  value)
+{
+	char *  end     = NULL;
+	double  parsed  = strtod(argument, &end);
+
+	/*
+	 *	`isfinite()` also rejects overflow, where `strtod()` returns HUGE_VAL.
+	 *	Underflow gives the closest representable value, which is accepted.
+	 */
+	if ((end == argument) || !isfinite(parsed) || !isOnlyWhitespace(end))
+	{
+		return kCommonConstantReturnTypeError;
+	}
+
+	*value = parsed;
+
+	return kCommonConstantReturnTypeSuccess;
+}
 
 void
 printUsage(void)
@@ -183,7 +234,7 @@ getCommandLineArguments(int argc, char *  argv[], CommandLineArguments *  argume
 	{
 		double firstInputVariable;
 
-		if (parseDoubleChecked(firstInputVariableArg, &firstInputVariable) != kCommonConstantReturnTypeSuccess)
+		if (parseCommandLineDouble(firstInputVariableArg, &firstInputVariable) != kCommonConstantReturnTypeSuccess)
 		{
 			fprintf(stderr, "Error: u1 must be a real number.\n");
 			printUsage();
@@ -199,7 +250,7 @@ getCommandLineArguments(int argc, char *  argv[], CommandLineArguments *  argume
 	{
 		double secondInputVariable;
 
-		if (parseDoubleChecked(secondInputVariableArg, &secondInputVariable) != kCommonConstantReturnTypeSuccess)
+		if (parseCommandLineDouble(secondInputVariableArg, &secondInputVariable) != kCommonConstantReturnTypeSuccess)
 		{
 			fprintf(stderr, "Error: u2 must be a real number.\n");
 			printUsage();
